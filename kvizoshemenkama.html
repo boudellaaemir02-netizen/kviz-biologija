@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kviz – Sjemenka</title>
+
+<style>
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: radial-gradient(circle at top left, #a1c4fd, #c2e9fb, #fbc2eb);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.quiz-container {
+  width: 90%;
+  max-width: 900px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 32px;
+  padding: 50px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.25);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.question {
+  display: none;
+}
+
+.question.active {
+  display: block;
+}
+
+label {
+  display: block;
+  margin: 12px 0;
+  cursor: pointer;
+}
+
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+}
+
+button {
+  padding: 14px 40px;
+  font-size: 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #5f9cff, #b26bff);
+  color: white;
+  cursor: pointer;
+}
+
+.result {
+  text-align: center;
+  font-size: 26px;
+  font-weight: bold;
+  margin-top: 30px;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+<h1>Kviz – Sjemenka</h1>
+
+<div class="question active">
+  <h3>1. Koji su dijelovi sjemenke jednosupnica i dvosupnica?</h3>
+  <label><input type="radio" name="q1" value="a"> Dvosupnice: dvije supke, klica, sjemena ljuska; Jednosupnice: jedna supka, klica, endosperm</label>
+  <label><input type="radio" name="q1" value="b"> Dvosupnice: jedna supka; Jednosupnice: dvije supke</label>
+  <label><input type="radio" name="q1" value="c"> Obje imaju iste dijelove</label>
+</div>
+
+<div class="question">
+  <h3>2. Po čemu se razlikuju jednosupnice i dvosupnice?</h3>
+  <label><input type="radio" name="q2" value="a"> Po boji cvijeta</label>
+  <label><input type="radio" name="q2" value="b"> Po broju supki i građi biljke</label>
+  <label><input type="radio" name="q2" value="c"> Po veličini sjemenke</label>
+</div>
+
+<div class="question">
+  <h3>3. Šta je klica i čemu služi?</h3>
+  <label><input type="radio" name="q3" value="a"> Dio sjemene ljuske</label>
+  <label><input type="radio" name="q3" value="b"> Zametak nove biljke iz kojeg se razvijaju organi</label>
+  <label><input type="radio" name="q3" value="c"> Rezervna hrana</label>
+</div>
+
+<div class="question">
+  <h3>4. Koju ulogu ima hranjivi dio biljke?</h3>
+  <label><input type="radio" name="q4" value="a"> Štiti sjemenku</label>
+  <label><input type="radio" name="q4" value="b"> Omogućava fotosintezu</label>
+  <label><input type="radio" name="q4" value="c"> Hrani klicu tokom klijanja</label>
+</div>
+
+<div class="question">
+  <h3>5. Kako dolazi do klijanja?</h3>
+  <label><input type="radio" name="q5" value="a"> Kada sjemenka upije vodu i započne rast klice</label>
+  <label><input type="radio" name="q5" value="b"> Kada padne kiša</label>
+  <label><input type="radio" name="q5" value="c"> Kada sjemenka promijeni boju</label>
+</div>
+
+<div class="question">
+  <h3>6. Koji su uslovi potrebni za klijanje sjemenki?</h3>
+  <label><input type="radio" name="q6" value="a"> Svjetlost i vjetar</label>
+  <label><input type="radio" name="q6" value="b"> Voda, temperatura i kiseonik</label>
+  <label><input type="radio" name="q6" value="c"> Samo voda</label>
+</div>
+
+<div class="nav-buttons">
+  <button id="prevBtn" onclick="prevQuestion()">Prethodno</button>
+  <button id="nextBtn" onclick="nextQuestion()">Sljedeće</button>
+</div>
+
+<div id="result" class="result"></div>
+</div>
+
+<script>
+let current = 0;
+const questions = document.querySelectorAll(".question");
+
+function showQuestion(index) {
+  questions.forEach(q => q.classList.remove("active"));
+  questions[index].classList.add("active");
+
+  document.getElementById("prevBtn").style.display =
+    index === 0 ? "none" : "inline-block";
+
+  document.getElementById("nextBtn").innerText =
+    index === questions.length - 1 ? "Završi" : "Sljedeće";
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    showQuestion(current);
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    showQuestion(current);
+  }
+}
+
+function showResult() {
+  let score = 0;
+  const correct = {
+    q1: "a",
+    q2: "b",
+    q3: "b",
+    q4: "c",
+    q5: "a",
+    q6: "b"
+  };
+
+  for (let q in correct) {
+    const selected = document.querySelector(`input[name="${q}"]:checked`);
+    if (selected && selected.value === correct[q]) score++;
+  }
+
+  document.querySelector(".nav-buttons").style.display = "none";
+  document.querySelectorAll(".question").forEach(q => q.style.display = "none");
+
+  const result = document.getElementById("result");
+  result.style.display = "block";
+  result.innerText = `Osvojio/la si ${score} / 6 bodova.`;
+}
+
+showQuestion(current);
+</script>
+
+</body>
+</html>
+
